@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Super Stick Hero Game</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #87ceeb;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      background: linear-gradient(#87ceeb, #ffffff);
+    }
+
+    #score {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 25px;
+      font-weight: bold;
+      color: #222;
+    }
+
+    #gameOver {
+      position: absolute;
+      width: 100%;
+      top: 40%;
+      text-align: center;
+      font-size: 40px;
+      font-weight: bold;
+      display: none;
+      color: red;
+    }
+
+    #finalScore {
+      font-size: 22px;
+      color: #222;
+      margin-top: 10px;
+    }
+
+    button {
+      position: absolute;
+      top: 55%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 30px;
+      font-size: 20px;
+      background: #00bb66;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+
+    button:hover {
+      background: #009944;
+    }
+
+    #instruction {
+      position: absolute;
+      bottom: 25px;
+      width: 100%;
+      text-align: center;
+      color: #333;
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="score">Score: 0</div>
+
+  <div id="gameOver">
+    GAME OVER
+    <div id="finalScore"></div>
+  </div>
+
+  <button id="restartBtn" onclick="restart()">
+    RESTART
+  </button>
+
+  <div id="instruction">
+    Hold mouse or screen to grow stick. Release to move.
+  </div>
+
+  <canvas id="game"></canvas>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    let score;
+    let playing;
+    let growing;
+    let moving;
+    let falling;
+
+    let stickLength;
+    let angle;
+    let animationId;
+
+    let player;
+    let platform;
+    let nextPlatform;
+
+    let cameraX;
+    let targetCameraX;
+
+    let moveProgress;
+    let moveDistance;
+    let moveSpeed;
+
+    const groundY = () => canvas.height - 80;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      if (player && !moving && !falling) {
+        player.y = groundY() - player.size;
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // Initialize all game variables
+    function initializeGame() {
+      score = 0;
+      playing = true;
+      growing = false;
+      moving = false;
+      falling = false;
+
+      stickLength = 0;
+      angle = 0;
+
+      cameraX = 0;
+      targetCameraX = 0;
+
+      moveProgress = 0;
+      moveDistance = 0;
+      moveSpeed = 8;
+
+      player = {
+        x: 120,
+        y: groundY() - 30,
+        size: 30
+      };
+
+      platform = {
+        x: 120,
+        width: 80
+      };
+
+      nextPlatform = {
+        x: 320,
+        width: 80
+      };
+
+      updateScore();
+
+      document.getElementById("gameOver").style.display = "none";
+      document.getElementById("restartBtn").style.display = "none";
+      document.getElementById("instruction").style.display = "block";
+    }
+
+    function updateScore() {
+      document.getElementById("score").innerHTML =
+        "Score: " + score;
+    }
+
+    // Generate next platform
+    function generatePlatform() {
+      platform = {
+        x: nextPlatform.x,
+        width: nextPlatform.width
+      };
+
+      let gap = 100 + Math.random() * 180;
+      let width = 60 + Math.random() * 60;
+
+      nextPlatform = {
+        x: platform.x + platform.width + gap,
+        width: width
+      };
+    }
+
+    // Draw game
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+
+      // Camera movement
+      ctx.translate(-cameraX, 0);
+
+      // Current platform
+      ctx.fillStyle = "#333";
+      ctx.fillRect(
+        platform.x,
+        groundY(),
+        platform.width,
+        80
+      );
+
+      // Next platform
+      ctx.fillStyle = "#333";
+      ctx.fillRect(
+        nextPlatform.x,
+        groundY(),
+        nextPlatform.width,
+        80
+      );
+
+      // Hero
+      ctx.fillStyle = "black";
+      ctx.fillRect(
+        player.x,
+        player.y,
+        player.size,
+        player.size
+      );
+
+      // Stick
+      ctx.save();
+
+      ctx.translate(
+        player.x + player.size,
+        groundY()
+      );
+
+      ctx.rotate(angle);
+
+      ctx.fillStyle = "red";
+
+      ctx.fillRect(
+        0,
+        -5,
+        stickLength,
+        10
+      );
+
+      ctx.restore();
+
+      ctx.restore();
+
+      // Draw a small progress hint
+      if (playing && !moving && !falling) {
+        ctx.fillStyle = "#333";
+        ctx.font = "14px Arial";
+        ctx.fillText(
+          "Hold to grow the stick!",
+          20,
+          canvas.height - 110
+        );
+      }
+    }
+
+    // Grow stick
+    function updateStick() {
+      if (growing && playing && !moving && !falling) {
+        stickLength += 5;
+      }
+    }
+
+    // Release stick
+    function releaseStick() {
+      if (!playing || !growing || moving || falling) return;
+
+      growing = false;
+
+      angle = -Math.PI / 2;
+
+      setTimeout(() => {
+        if (playing) {
+          checkMove();
+        }
+      }, 500);
+    }
+
+    // Check if stick reaches platform
+    function checkMove() {
+      if (!playing) return;
+
+      let stickEnd =
+        player.x + player.size + stickLength;
+
+      let gapStart = nextPlatform.x;
+      let gapEnd = nextPlatform.x + nextPlatform.width;
+
+      if (
+        stickEnd >= gapStart &&
+        stickEnd <= gapEnd
+      ) {
+        startMove();
+      } else {
+        falling = true;
+      }
+    }
+
+    // Move hero and platforms
+    function startMove() {
+      moving = true;
+
+      moveDistance =
+        nextPlatform.x - (player.x + player.size);
+
+      moveProgress = 0;
+    }
+
+    function updateMovement() {
+      if (!moving) return;
+
+      moveProgress += moveSpeed;
+
+      let progress = Math.min(
+        moveProgress / moveDistance,
+        1
+      );
+
+      // Smooth movement
+      let smooth = progress * progress * (3 - 2 * progress);
+
+      player.x =
+        player.x +
+        (nextPlatform.x - player.x - player.size) *
+        (smooth - (moveProgress - moveSpeed) / moveDistance);
+
+      // Keep camera following hero
+      let desiredCamera =
+        Math.max(0, player.x - canvas.width * 0.35);
+
+      cameraX += (desiredCamera - cameraX) * 0.12;
+
+      if (progress >= 1) {
+        player.x = nextPlatform.x + nextPlatform.width - 30;
+
+        cameraX = Math.max(
+          0,
+          player.x - canvas.width * 0.35
+        );
+
+        score++;
+        updateScore();
+
+        moving = false;
+
+        stickLength = 0;
+        angle = 0;
+
+        generatePlatform();
+      }
+    }
+
+    // Falling animation
+    function updateFalling() {
+      if (!falling) return;
+
+      player.y += 8;
+
+      if (player.y > canvas.height + 50) {
+        gameOver();
+      }
+    }
+
+    // Game over
+    function gameOver() {
+      if (!playing) return;
+
+      playing = false;
+      growing = false;
+      moving = false;
+
+      document.getElementById("gameOver").style.display = "block";
+
+      document.getElementById("finalScore").innerHTML =
+        "Your Score: " + score;
+
+      document.getElementById("restartBtn").style.display = "block";
+
+      document.getElementById("instruction").style.display = "none";
+    }
+
+    // Restart game
+    function restart() {
+      cancelAnimationFrame(animationId);
+
+      initializeGame();
+
+      gameLoop();
+    }
+
+    // Main game loop
+    function gameLoop() {
+      if (playing) {
+        updateStick();
+        updateMovement();
+        updateFalling();
+      }
+
+      draw();
+
+      animationId = requestAnimationFrame(gameLoop);
+    }
+
+    // Mouse controls
+    canvas.addEventListener("mousedown", (e) => {
+      if (playing && !moving && !falling) {
+        growing = true;
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (growing) {
+        releaseStick();
+      }
+    });
+
+    // Touch controls
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+
+      if (playing && !moving && !falling) {
+        growing = true;
+      }
+    }, { passive: false });
+
+    window.addEventListener("touchend", (e) => {
+      if (growing) {
+        releaseStick();
+      }
+    });
+
+    // Prevent unwanted context menu
+    canvas.addEventListener("contextmenu", e => {
+      e.preventDefault();
+    });
+
+    // Start
+    initializeGame();
+    gameLoop();
+
+  </script>
+
+</body>
+</html>

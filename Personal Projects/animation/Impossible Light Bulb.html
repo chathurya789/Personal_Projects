@@ -1,0 +1,711 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bear Impossible Light Bulb</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle, #20202a, #050505 75%);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+}
+
+.scene {
+    position: relative;
+    width: min(700px, 100vw);
+    height: min(550px, 100vh);
+    min-height: 420px;
+}
+
+/* Stars */
+
+.stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: .2; }
+    to { opacity: 1; }
+}
+
+/* Glow */
+
+.glow {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    left: 50%;
+    top: 5px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(255,255,180,.8),
+        rgba(255,180,20,.35) 40%,
+        transparent 72%
+    );
+    filter: blur(18px);
+    opacity: 1;
+    transition: opacity .8s;
+    animation: pulse 2s infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes pulse {
+    from { filter: blur(15px); }
+    to { filter: blur(25px); }
+}
+
+/* Bulb */
+
+.bulb {
+    position: absolute;
+    left: 50%;
+    top: 75px;
+    width: 145px;
+    height: 175px;
+    transform: translateX(-50%);
+    border: 5px solid rgba(255,255,255,.8);
+    border-radius: 50% 50% 45% 45%;
+    background: rgba(255,255,255,.08);
+    box-shadow: inset 0 0 25px rgba(255,255,255,.15);
+    transition: background .6s, box-shadow .6s;
+    z-index: 2;
+}
+
+.bulb.on {
+    background: rgba(255,240,130,.3);
+    box-shadow:
+        inset 0 0 35px rgba(255,255,150,.8),
+        0 0 35px rgba(255,220,100,.8);
+}
+
+.bulb::before {
+    content: "";
+    position: absolute;
+    width: 25px;
+    height: 12px;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ddd;
+    border-radius: 5px;
+}
+
+/* Filament */
+
+.filament {
+    position: absolute;
+    left: 50%;
+    top: 125px;
+    width: 65px;
+    height: 65px;
+    transform: translateX(-50%);
+    border: 5px solid #777;
+    border-radius: 50%;
+    box-shadow: none;
+    transition: .5s;
+    z-index: 3;
+}
+
+.filament.on {
+    border-color: #fff9a0;
+    box-shadow:
+        0 0 15px yellow,
+        0 0 35px orange;
+    animation: spin 5s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: translateX(-50%) rotate(360deg); }
+}
+
+/* Base */
+
+.base {
+    position: absolute;
+    left: 50%;
+    top: 245px;
+    transform: translateX(-50%);
+    width: 85px;
+    height: 75px;
+    background: repeating-linear-gradient(
+        to bottom,
+        #aaa 0px,
+        #aaa 8px,
+        #555 9px,
+        #555 12px
+    );
+    border-radius: 8px 8px 15px 15px;
+    z-index: 2;
+}
+
+.base::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 15px;
+    width: 55px;
+    height: 10px;
+    border-radius: 50%;
+    background: #aaa;
+}
+
+/* Switch */
+
+.switch {
+    position: absolute;
+    left: 155px;
+    top: 300px;
+    width: 65px;
+    height: 100px;
+    background: linear-gradient(135deg, #555, #171717);
+    border: 2px solid #888;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px #000;
+    z-index: 5;
+}
+
+.switch::before {
+    content: "POWER";
+    position: absolute;
+    top: 8px;
+    width: 100%;
+    text-align: center;
+    color: #aaa;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+.button {
+    position: absolute;
+    left: 17px;
+    top: 34px;
+    width: 27px;
+    height: 42px;
+    background: #ff3030;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px #000;
+    transition: .25s;
+}
+
+.button.off {
+    background: #777;
+    transform: translateY(5px);
+}
+
+/* Switch control */
+
+.switch-control {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 12px;
+    z-index: 6;
+}
+
+.switch-control:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 5px;
+}
+
+/* Bear */
+
+.bear {
+    position: absolute;
+    left: 20px;
+    bottom: 85px;
+    font-size: 110px;
+    z-index: 7;
+    transform: scaleX(1);
+    transition: left 1s ease, transform .4s;
+}
+
+.bear.walking {
+    animation: walk .35s infinite alternate;
+}
+
+@keyframes walk {
+    from { transform: translateY(0) rotate(-4deg); }
+    to { transform: translateY(-7px) rotate(4deg); }
+}
+
+/* Paw */
+
+.paw {
+    position: absolute;
+    left: 125px;
+    bottom: 185px;
+    font-size: 55px;
+    z-index: 8;
+    opacity: 0;
+    transform: rotate(-35deg);
+    transition: all .5s ease;
+    pointer-events: none;
+}
+
+.paw.reach {
+    opacity: 1;
+    left: 180px;
+    bottom: 235px;
+    transform: rotate(20deg);
+}
+
+/* Floor */
+
+.floor {
+    position: absolute;
+    left: 0;
+    bottom: 55px;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #555, transparent);
+    box-shadow: 0 0 15px #444;
+}
+
+/* Text */
+
+.text {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: clamp(14px, 3vw, 21px);
+    text-shadow: 0 0 10px #fff;
+}
+
+.status {
+    position: absolute;
+    top: 25px;
+    width: 100%;
+    text-align: center;
+    color: #fff5a0;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+/* Automatic animation button */
+
+.auto-control {
+    position: absolute;
+    top: 55px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 18px;
+    border: 1px solid #fff5a0;
+    border-radius: 25px;
+    background: #252530;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    transition: .3s;
+    white-space: nowrap;
+}
+
+.auto-control:hover {
+    background: #555;
+    box-shadow: 0 0 12px #fff5a0;
+}
+
+.auto-control.disabled {
+    border-color: #ff5555;
+    color: #ff8888;
+}
+
+/* Light rays */
+
+.rays {
+    position: absolute;
+    left: 50%;
+    top: 165px;
+    width: 240px;
+    height: 240px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255,230,100,.12) 0deg 3deg,
+        transparent 3deg 18deg
+    );
+    mask-image: radial-gradient(
+        circle,
+        transparent 15%,
+        black 70%,
+        transparent 100%
+    );
+    opacity: 0;
+    animation: rotateRays 25s linear infinite;
+    pointer-events: none;
+    transition: opacity .5s;
+}
+
+.rays.on {
+    opacity: 1;
+}
+
+@keyframes rotateRays {
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+/* Responsive */
+
+@media(max-width:500px) {
+    .scene {
+        transform: scale(.85);
+        transform-origin: center;
+        width: 700px;
+        max-width: none;
+    }
+
+    body {
+        justify-content: center;
+    }
+}
+
+/* Reduced motion */
+
+@media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+
+    <div class="stars" id="stars"></div>
+
+    <div class="glow" id="glow"></div>
+    <div class="rays" id="rays"></div>
+
+    <div class="status" id="status">
+        THE IMPOSSIBLE LIGHT BULB
+    </div>
+
+    <!-- Automatic animation button -->
+    <button
+        class="auto-control"
+        id="autoControl"
+        type="button"
+        aria-pressed="true"
+    >
+        Auto Animation: ON
+    </button>
+
+    <div class="bulb on" id="bulb"></div>
+    <div class="filament on" id="filament"></div>
+    <div class="base"></div>
+
+    <div class="switch">
+        <div class="button" id="button"></div>
+
+        <button
+            class="switch-control"
+            id="switchControl"
+            type="button"
+            aria-label="Turn the light off"
+            title="Click to toggle the light"
+        ></button>
+    </div>
+
+    <div class="bear" id="bear">🐻</div>
+    <div class="paw" id="paw">🐾</div>
+
+    <div class="floor"></div>
+
+    <div class="text" id="message">
+        The bear controls the impossible bulb 💡
+    </div>
+
+</div>
+
+<script>
+
+/* Elements */
+
+const glow = document.getElementById("glow");
+const rays = document.getElementById("rays");
+const bulb = document.getElementById("bulb");
+const filament = document.getElementById("filament");
+const button = document.getElementById("button");
+const bear = document.getElementById("bear");
+const paw = document.getElementById("paw");
+const message = document.getElementById("message");
+const status = document.getElementById("status");
+const switchControl = document.getElementById("switchControl");
+const autoControl = document.getElementById("autoControl");
+
+/* Variables */
+
+let light = true;
+let busy = false;
+let automatic = true;
+let timer;
+let animationTimers = [];
+
+/* Timer management */
+
+function schedule(callback, delay) {
+    const id = setTimeout(() => {
+        animationTimers = animationTimers.filter(timerId => timerId !== id);
+        callback();
+    }, delay);
+
+    animationTimers.push(id);
+    return id;
+}
+
+function clearAnimationTimers() {
+    animationTimers.forEach(clearTimeout);
+    animationTimers = [];
+}
+
+/* Update bulb */
+
+function updateLight() {
+
+    glow.style.opacity = light ? "1" : "0";
+
+    rays.classList.toggle("on", light);
+    bulb.classList.toggle("on", light);
+    filament.classList.toggle("on", light);
+    button.classList.toggle("off", !light);
+
+    status.textContent = light
+        ? "LIGHT IS ON ✨"
+        : "LIGHT IS OFF 🌙";
+
+    switchControl.setAttribute(
+        "aria-label",
+        light ? "Turn the light off" : "Turn the light on"
+    );
+}
+
+/* Toggle light */
+
+function toggleLight() {
+
+    light = !light;
+
+    updateLight();
+
+    message.textContent = light
+        ? "The bear brought back the light! ✨"
+        : "The bear switched off the light! 🌙";
+}
+
+/* Update automatic button */
+
+function updateAutoButton() {
+
+    autoControl.textContent = automatic
+        ? "Auto Animation: ON"
+        : "Auto Animation: OFF";
+
+    autoControl.classList.toggle("disabled", !automatic);
+
+    autoControl.setAttribute(
+        "aria-pressed",
+        String(automatic)
+    );
+}
+
+/* Stop bear animation safely */
+
+function stopBearAnimation() {
+
+    clearAnimationTimers();
+    clearTimeout(timer);
+
+    bear.classList.remove("walking");
+    bear.style.left = "20px";
+
+    paw.classList.remove("reach");
+
+    busy = false;
+}
+
+/* Bear presses switch */
+
+function bearPress() {
+
+    if (!automatic || busy) return;
+
+    busy = true;
+
+    clearTimeout(timer);
+
+    message.textContent =
+        "The bear is walking to the switch... 🐻";
+
+    /* Walk toward switch */
+
+    bear.classList.add("walking");
+    bear.style.left = "95px";
+
+    schedule(() => {
+
+        if (!automatic) return;
+
+        bear.classList.remove("walking");
+
+        /* Raise paw */
+
+        paw.classList.add("reach");
+
+        message.textContent =
+            "The bear is pressing the switch... 🐾";
+
+        schedule(() => {
+
+            if (!automatic) return;
+
+            /* Toggle light */
+
+            toggleLight();
+
+            /* Return paw */
+
+            paw.classList.remove("reach");
+
+            schedule(() => {
+
+                if (!automatic) return;
+
+                /* Walk back */
+
+                bear.classList.add("walking");
+                bear.style.left = "20px";
+
+                schedule(() => {
+
+                    bear.classList.remove("walking");
+
+                    busy = false;
+
+                    if (automatic) {
+                        timer = setTimeout(bearPress, 4000);
+                    }
+
+                }, 1000);
+
+            }, 500);
+
+        }, 600);
+
+    }, 1000);
+}
+
+/* Automatic animation ON/OFF */
+
+autoControl.addEventListener("click", () => {
+
+    automatic = !automatic;
+
+    updateAutoButton();
+
+    if (automatic) {
+
+        message.textContent =
+            "Automatic bear animation enabled! 🐻";
+
+        if (!busy) {
+            timer = setTimeout(bearPress, 1000);
+        }
+
+    } else {
+
+        stopBearAnimation();
+
+        message.textContent =
+            "Automatic bear animation disabled! ✋";
+    }
+
+});
+
+/* Manual switch */
+
+switchControl.addEventListener("click", () => {
+
+    if (busy) return;
+
+    automatic = false;
+
+    clearTimeout(timer);
+
+    updateAutoButton();
+
+    toggleLight();
+
+    message.textContent =
+        "You controlled the impossible bulb! 💡";
+
+});
+
+/* Create background stars */
+
+const starField = document.getElementById("stars");
+
+for (let i = 0; i < 65; i++) {
+
+    const star = document.createElement("div");
+
+    star.className = "star";
+
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+
+    star.style.animationDelay =
+        Math.random() * 3 + "s";
+
+    starField.appendChild(star);
+}
+
+/* Initial appearance */
+
+updateLight();
+updateAutoButton();
+
+/* Start automatic animation */
+
+timer = setTimeout(bearPress, 2500);
+
+</script>
+
+</body>
+</html>

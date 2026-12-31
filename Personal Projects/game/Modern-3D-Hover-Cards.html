@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern 3D Hover Cards</title>
+
+<style>
+:root{
+    --bg:#0f1117;
+    --card:#1b1e28;
+    --text:#fff;
+    --muted:#b8b8c7;
+    --accent:#7c5cff;
+    --accent2:#00d4ff;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    font-family:Segoe UI,sans-serif;
+    background:
+        radial-gradient(circle at top left,#6b42ff22,transparent 40%),
+        radial-gradient(circle at bottom right,#00d4ff22,transparent 40%),
+        var(--bg);
+    overflow-x:hidden;
+    padding:30px 15px;
+}
+
+h1{
+    color:white;
+    margin-bottom:50px;
+    font-size:clamp(1.7rem,5vw,2.3rem);
+    text-align:center;
+}
+
+h1 span{
+    color:var(--accent);
+}
+
+.gallery{
+    width:100%;
+    display:flex;
+    gap:50px;
+    flex-wrap:wrap;
+    justify-content:center;
+    perspective:1500px;
+}
+
+.card{
+    position:relative;
+    width:260px;
+    height:420px;
+    border-radius:20px;
+    overflow:hidden;
+    background:var(--card);
+    transform-style:preserve-3d;
+    cursor:pointer;
+    transition:box-shadow .3s;
+    animation:float 4s ease-in-out infinite;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:pan-y;
+    will-change:transform;
+}
+
+.card:nth-child(2){
+    animation-delay:1.8s;
+}
+
+.card:hover,
+.card.active{
+    box-shadow:
+        0 25px 45px rgba(0,0,0,.5),
+        0 0 30px rgba(124,92,255,.4);
+}
+
+.card::before{
+    content:"";
+    position:absolute;
+    inset:-2px;
+    border-radius:22px;
+    background:linear-gradient(
+        45deg,
+        #7c5cff,
+        #00d4ff,
+        #ff5c7c,
+        #7c5cff
+    );
+    background-size:300%;
+    z-index:0;
+    opacity:0;
+    transition:.4s;
+    pointer-events:none;
+}
+
+.card:hover::before,
+.card.active::before{
+    opacity:1;
+    animation:borderMove 4s linear infinite;
+}
+
+@keyframes borderMove{
+    from{background-position:0%;}
+    to{background-position:300%;}
+}
+
+.image{
+    position:relative;
+    width:100%;
+    height:330px;
+    overflow:hidden;
+    background:linear-gradient(#262c3b,#10131b);
+    z-index:1;
+}
+
+.image img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transform:translateZ(50px);
+    transition:transform .4s;
+    pointer-events:none;
+    user-select:none;
+}
+
+.card:hover img,
+.card.active img{
+    transform:translateZ(80px) scale(1.08);
+}
+
+.shine{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(
+        120deg,
+        transparent 20%,
+        rgba(255,255,255,.35) 50%,
+        transparent 80%
+    );
+    transform:translateX(-150%);
+    pointer-events:none;
+}
+
+.card:hover .shine,
+.card.active .shine{
+    animation:shine .8s linear;
+}
+
+@keyframes shine{
+    to{
+        transform:translateX(150%);
+    }
+}
+
+.content{
+    height:90px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    transform:translateZ(30px);
+    position:relative;
+    z-index:1;
+}
+
+.content h2{
+    color:white;
+    margin-bottom:5px;
+}
+
+.content p{
+    color:var(--muted);
+    font-size:.9rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+}
+
+@keyframes float{
+    0%,100%{
+        translate:0 0;
+    }
+    50%{
+        translate:0 -8px;
+    }
+}
+
+/* Tablet */
+@media(max-width:900px){
+    .gallery{
+        gap:30px;
+    }
+}
+
+/* Mobile */
+@media(max-width:600px){
+    body{
+        padding:25px 12px;
+    }
+
+    h1{
+        margin-bottom:35px;
+    }
+
+    .gallery{
+        gap:25px;
+    }
+
+    .card{
+        width:min(100%,300px);
+        height:400px;
+        animation-duration:5s;
+    }
+
+    .image{
+        height:310px;
+    }
+
+    .content{
+        height:90px;
+    }
+}
+
+/* Small phones */
+@media(max-width:360px){
+    .card{
+        width:100%;
+        height:380px;
+    }
+
+    .image{
+        height:290px;
+    }
+}
+
+/* Accessibility */
+@media(prefers-reduced-motion:reduce){
+    *,
+    *::before,
+    *::after{
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+        scroll-behavior:auto !important;
+        transition-duration:.01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Modern <span>3D Hover Cards</span></h1>
+
+<div class="gallery">
+
+    <div class="card">
+        <div class="image">
+            <img
+                src="https://cf.geekdo-images.com/ck-XKyihWGAnnDaQMZMg0Q__original/img/H79wvwy0b3QHHFqRV_iAbX-N31M=/0x0/filters:format(jpeg)/pic1626542.jpg"
+                alt="The Necro character"
+                draggable="false"
+            >
+            <div class="shine"></div>
+        </div>
+
+        <div class="content">
+            <h2>The Necro</h2>
+            <p>Dark Mage</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="image">
+            <img
+                src="https://www.dndbeyond.com/avatars/thumbnails/6/346/420/618/636272691461725405.png"
+                alt="The Druid character"
+                draggable="false"
+            >
+            <div class="shine"></div>
+        </div>
+
+        <div class="content">
+            <h2>The Druid</h2>
+            <p>Nature Guardian</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const cards = document.querySelectorAll(".card");
+const maxTilt = 15;
+
+let activeCard = null;
+
+cards.forEach(card => {
+
+    let currentX = 0;
+    let currentY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    let animationId;
+    let pointerDown = false;
+
+    function animate(){
+
+        currentX += (targetX-currentX)*0.12;
+        currentY += (targetY-currentY)*0.12;
+
+        card.style.transform = `
+            rotateX(${currentY}deg)
+            rotateY(${currentX}deg)
+            scale(${activeCard === card ? 1.05 : 1})
+        `;
+
+        if(document.visibilityState === "visible"){
+            animationId = requestAnimationFrame(animate);
+        }
+    }
+
+    function startAnimation(){
+        if(!animationId){
+            animate();
+        }
+    }
+
+    function setTilt(clientX,clientY){
+
+        const rect = card.getBoundingClientRect();
+
+        const x = (clientX-rect.left)/rect.width-.5;
+        const y = (clientY-rect.top)/rect.height-.5;
+
+        targetX = x*maxTilt*2;
+        targetY = -y*maxTilt*2;
+    }
+
+    function resetTilt(){
+        targetX = 0;
+        targetY = 0;
+    }
+
+    // Desktop mouse interaction
+    card.addEventListener("mousemove",e=>{
+        if(window.matchMedia("(hover: hover)").matches){
+            setTilt(e.clientX,e.clientY);
+        }
+    });
+
+    card.addEventListener("mouseleave",()=>{
+        resetTilt();
+    });
+
+    // Mobile touch interaction
+    card.addEventListener("pointerdown",e=>{
+
+        if(e.pointerType === "touch"){
+            pointerDown = true;
+            setTilt(e.clientX,e.clientY);
+        }
+
+    });
+
+    card.addEventListener("pointermove",e=>{
+
+        if(e.pointerType === "touch" && pointerDown){
+            setTilt(e.clientX,e.clientY);
+        }
+
+    });
+
+    card.addEventListener("pointerup",()=>{
+        pointerDown = false;
+        resetTilt();
+    });
+
+    card.addEventListener("pointercancel",()=>{
+        pointerDown = false;
+        resetTilt();
+    });
+
+    // Tap or click to activate the card
+    card.addEventListener("click",()=>{
+
+        if(activeCard === card){
+
+            card.classList.remove("active");
+            activeCard = null;
+            resetTilt();
+
+        }else{
+
+            cards.forEach(other=>{
+                other.classList.remove("active");
+                other.style.transform = "";
+            });
+
+            activeCard = card;
+            card.classList.add("active");
+
+            targetX = 0;
+            targetY = 0;
+        }
+
+    });
+
+    startAnimation();
+
+});
+
+// Tap outside to deactivate the selected card
+document.addEventListener("click",e=>{
+
+    if(!e.target.closest(".card") && activeCard){
+
+        activeCard.classList.remove("active");
+        activeCard = null;
+
+        cards.forEach(card=>{
+            card.style.transform = "";
+        });
+    }
+
+});
+
+// Pause animation when tab is hidden
+document.addEventListener("visibilitychange",()=>{
+
+    cards.forEach(card=>{
+
+        if(document.visibilityState === "hidden"){
+
+            cancelAnimationFrame(animationId);
+            animationId = null;
+
+        }else{
+
+            startAnimation();
+
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>

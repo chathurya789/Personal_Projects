@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Air Hockey Game</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #111;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+
+#score {
+    text-align: center;
+    font-size: 28px;
+    margin: 15px 0;
+}
+
+#game-container {
+    position: relative;
+    width: min(700px, 96vw);
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #087f8c;
+    border: 5px solid white;
+    border-radius: 8px;
+    touch-action: none;
+}
+
+#gameOver {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    border-radius: 8px;
+}
+
+#gameOver h1 {
+    font-size: clamp(32px, 8vw, 50px);
+    margin-bottom: 15px;
+    color: #ffd700;
+}
+
+#gameOver p {
+    font-size: 22px;
+    margin-bottom: 25px;
+}
+
+button {
+    padding: 12px 28px;
+    font-size: 20px;
+    background: #00c853;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00a844;
+}
+
+#hint {
+    margin-top: 12px;
+    color: #bbb;
+    font-size: 14px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="score">Player 0 : 0 Computer</div>
+
+<div id="game-container">
+
+    <canvas id="game" width="700" height="500"></canvas>
+
+    <div id="gameOver">
+        <h1 id="result">Game Over!</h1>
+        <p id="finalScore"></p>
+        <button onclick="restart()">Play Again</button>
+    </div>
+
+</div>
+
+<div id="hint">Move your mouse or finger to control your paddle.</div>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const scoreDisplay = document.getElementById("score");
+const gameOverScreen = document.getElementById("gameOver");
+const resultDisplay = document.getElementById("result");
+const finalScoreDisplay = document.getElementById("finalScore");
+
+const WINNING_SCORE = 5;
+
+let playerScore = 0;
+let cpuScore = 0;
+let game = true;
+
+// Player paddle
+let player = {
+    x: 350,
+    y: 430,
+    r: 35
+};
+
+// Computer paddle
+let cpu = {
+    x: 350,
+    y: 70,
+    r: 35
+};
+
+// Puck
+let puck = {
+    x: 350,
+    y: 250,
+    r: 15,
+    vx: 5,
+    vy: 5
+};
+
+function circle(x, y, r, color) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+}
+
+function draw() {
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Center line
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 250);
+    ctx.lineTo(700, 250);
+    ctx.stroke();
+
+    // Center circle
+    ctx.beginPath();
+    ctx.arc(350, 250, 65, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Goals
+    ctx.strokeRect(250, 0, 200, 20);
+    ctx.strokeRect(250, 480, 200, 20);
+
+    // Paddles
+    circle(player.x, player.y, player.r, "blue");
+    circle(cpu.x, cpu.y, cpu.r, "red");
+
+    // Puck
+    circle(puck.x, puck.y, puck.r, "white");
+
+    if (game) {
+        update();
+    }
+
+    requestAnimationFrame(draw);
+}
+
+function update() {
+
+    // Move puck
+    puck.x += puck.vx;
+    puck.y += puck.vy;
+
+    // Side wall collision
+    if (puck.x + puck.r > canvas.width) {
+        puck.x = canvas.width - puck.r;
+        puck.vx *= -1;
+    }
+
+    if (puck.x - puck.r < 0) {
+        puck.x = puck.r;
+        puck.vx *= -1;
+    }
+
+    // Computer AI
+    let targetX = puck.x;
+    cpu.x += (targetX - cpu.x) * 0.05;
+
+    // Keep computer inside the table
+    cpu.x = Math.max(cpu.r, Math.min(700 - cpu.r, cpu.x));
+
+    // Paddle collisions
+    hit(player);
+    hit(cpu);
+
+    // Top goal: Player scores
+    if (puck.y - puck.r < 0) {
+        playerScore++;
+        checkWinner();
+        if (game) resetPuck();
+    }
+
+    // Bottom goal: Computer scores
+    if (puck.y + puck.r > canvas.height) {
+        cpuScore++;
+        checkWinner();
+        if (game) resetPuck();
+    }
+
+    updateScore();
+}
+
+function hit(paddle) {
+
+    let dx = puck.x - paddle.x;
+    let dy = puck.y - paddle.y;
+
+    let distance = Math.sqrt(dx * dx + dy * dy);
+    let minDistance = puck.r + paddle.r;
+
+    if (distance < minDistance && distance > 0) {
+
+        let angle = Math.atan2(dy, dx);
+
+        // Push puck outside paddle to prevent repeated collision
+        puck.x = paddle.x + Math.cos(angle) * minDistance;
+        puck.y = paddle.y + Math.sin(angle) * minDistance;
+
+        let speed = 8;
+
+        puck.vx = Math.cos(angle) * speed;
+        puck.vy = Math.sin(angle) * speed;
+    }
+}
+
+function resetPuck() {
+
+    puck.x = 350;
+    puck.y = 250;
+
+    puck.vx = Math.random() > 0.5 ? 5 : -5;
+    puck.vy = Math.random() > 0.5 ? 5 : -5;
+}
+
+function updateScore() {
+
+    scoreDisplay.innerHTML =
+        "Player " + playerScore +
+        " : " +
+        cpuScore +
+        " Computer";
+}
+
+function checkWinner() {
+
+    updateScore();
+
+    if (playerScore >= WINNING_SCORE) {
+
+        endGame("You Win!");
+
+    } else if (cpuScore >= WINNING_SCORE) {
+
+        endGame("Computer Wins!");
+
+    }
+}
+
+function endGame(message) {
+
+    game = false;
+
+    resultDisplay.innerHTML = message;
+
+    finalScoreDisplay.innerHTML =
+        "Final Score: " +
+        playerScore +
+        " - " +
+        cpuScore;
+
+    gameOverScreen.style.display = "flex";
+}
+
+function restart() {
+
+    playerScore = 0;
+    cpuScore = 0;
+
+    player.x = 350;
+    player.y = 430;
+
+    cpu.x = 350;
+    cpu.y = 70;
+
+    resetPuck();
+
+    game = true;
+
+    gameOverScreen.style.display = "none";
+
+    updateScore();
+}
+
+// Convert screen position to canvas coordinates
+function movePlayer(clientX, clientY) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    player.x = (clientX - rect.left) * scaleX;
+    player.y = (clientY - rect.top) * scaleY;
+
+    // Keep player in bottom half
+    player.x = Math.max(player.r, Math.min(700 - player.r, player.x));
+    player.y = Math.max(250 + player.r, Math.min(500 - player.r, player.y));
+}
+
+// Mouse control
+canvas.addEventListener("mousemove", function(e) {
+    if (!game) return;
+    movePlayer(e.clientX, e.clientY);
+});
+
+// Touch control
+canvas.addEventListener("pointermove", function(e) {
+    if (!game || e.pointerType === "mouse") return;
+
+    movePlayer(e.clientX, e.clientY);
+});
+
+updateScore();
+draw();
+
+</script>
+
+</body>
+</html>

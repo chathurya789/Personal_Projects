@@ -1,0 +1,312 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometry Dash Clone</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    #game {
+      width: 900px;
+      height: 300px;
+      background: linear-gradient(#202020, #151515);
+      border: 4px solid cyan;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 40px;
+      background: #00ff66;
+    }
+
+    #player {
+      width: 35px;
+      height: 35px;
+      background: #00e5ff;
+      position: absolute;
+      left: 120px;
+      bottom: 40px;
+      transform-origin: center;
+    }
+
+    .spike {
+      position: absolute;
+      width: 35px;
+      height: 35px;
+      bottom: 40px;
+      background: #ff0040;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    #message {
+      position: absolute;
+      width: 100%;
+      top: 35%;
+      text-align: center;
+      color: white;
+      font-size: 35px;
+      display: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="game">
+
+    <div id="score">Score: 0</div>
+
+    <div id="message">
+      GAME OVER<br /><br />
+      Press R to Restart
+    </div>
+
+    <div id="player"></div>
+
+    <div id="ground"></div>
+
+  </div>
+
+  <script>
+    const game = document.getElementById("game");
+    const player = document.getElementById("player");
+    const scoreText = document.getElementById("score");
+    const message = document.getElementById("message");
+
+    let playerY = 40;
+    let velocity = 0;
+    let gravity = 0.8;
+    let jumping = false;
+
+    let score = 0;
+    let speed = 7;
+    let rotation = 0;
+    let gameOver = false;
+
+    let spawnInterval = null;
+    let spikeTimers = [];
+    let spawnTimeouts = [];
+
+    // JUMP FUNCTION
+    function jump() {
+      if (jumping || gameOver) return;
+
+      jumping = true;
+      velocity = 15;
+    }
+
+    // KEYBOARD CONTROLS
+    document.addEventListener("keydown", (e) => {
+
+      if (
+        e.code === "Space" ||
+        e.code === "ArrowUp" ||
+        e.code === "KeyW"
+      ) {
+        e.preventDefault();
+        jump();
+      }
+
+      if (e.code === "KeyR" && gameOver) {
+        restartGame();
+      }
+    });
+
+    // UPDATE PLAYER
+    function updatePlayer() {
+      if (jumping && !gameOver) {
+
+        playerY += velocity;
+        velocity -= gravity;
+
+        rotation += 8;
+
+        if (playerY <= 40) {
+          playerY = 40;
+          velocity = 0;
+          jumping = false;
+          rotation = 0;
+        }
+      }
+
+      player.style.bottom = playerY + "px";
+      player.style.transform = "rotate(" + rotation + "deg)";
+    }
+
+    // CREATE SPIKE
+    function createSpike() {
+      if (gameOver) return;
+
+      const spike = document.createElement("div");
+
+      spike.className = "spike";
+      spike.style.left = "900px";
+
+      game.appendChild(spike);
+
+      let x = 900;
+
+      const timer = setInterval(() => {
+
+        if (gameOver) {
+          clearInterval(timer);
+          spike.remove();
+          return;
+        }
+
+        x -= speed;
+
+        spike.style.left = x + "px";
+
+        const p = player.getBoundingClientRect();
+        const s = spike.getBoundingClientRect();
+
+        // COLLISION DETECTION
+        if (
+          p.left < s.right - 8 &&
+          p.right > s.left + 8 &&
+          p.bottom > s.top + 8 &&
+          p.top < s.bottom
+        ) {
+          endGame();
+        }
+
+        // SPIKE PASSED PLAYER
+        if (x < -50) {
+          clearInterval(timer);
+          spike.remove();
+
+          score++;
+
+          scoreText.innerHTML = "Score: " + score;
+
+          // INCREASE SPEED
+          if (score % 5 === 0) {
+            speed += 0.5;
+          }
+        }
+
+      }, 20);
+
+      spikeTimers.push(timer);
+    }
+
+    // START OBSTACLE SPAWNING
+    function startSpawning() {
+
+      spawnInterval = setInterval(() => {
+
+        if (!gameOver) {
+
+          let amount = Math.random() > 0.7 ? 2 : 1;
+
+          for (let i = 0; i < amount; i++) {
+
+            const timeout = setTimeout(() => {
+              createSpike();
+            }, i * 250);
+
+            spawnTimeouts.push(timeout);
+          }
+        }
+
+      }, 1700);
+    }
+
+    // GAME OVER
+    function endGame() {
+      if (gameOver) return;
+
+      gameOver = true;
+      message.style.display = "block";
+    }
+
+    // RESTART GAME
+    function restartGame() {
+
+      // Stop obstacle spawning
+      clearInterval(spawnInterval);
+
+      // Stop all spike movement timers
+      spikeTimers.forEach(timer => clearInterval(timer));
+      spikeTimers = [];
+
+      // Clear pending spike creation
+      spawnTimeouts.forEach(timeout => clearTimeout(timeout));
+      spawnTimeouts = [];
+
+      // Remove all spikes
+      document.querySelectorAll(".spike").forEach(spike => {
+        spike.remove();
+      });
+
+      // Reset player
+      playerY = 40;
+      velocity = 0;
+      jumping = false;
+      rotation = 0;
+
+      player.style.bottom = "40px";
+      player.style.transform = "rotate(0deg)";
+
+      // Reset score and speed
+      score = 0;
+      speed = 7;
+
+      scoreText.innerHTML = "Score: 0";
+
+      // Reset game state
+      gameOver = false;
+
+      // Hide Game Over message
+      message.style.display = "none";
+
+      // Start spawning obstacles again
+      startSpawning();
+    }
+
+    // MAIN GAME LOOP
+    function loop() {
+      updatePlayer();
+      requestAnimationFrame(loop);
+    }
+
+    // START GAME
+    startSpawning();
+    loop();
+
+  </script>
+
+</body>
+</html>

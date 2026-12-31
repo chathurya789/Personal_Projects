@@ -1,0 +1,1097 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030308">
+<title>Planet Picker — Galaxy Experience</title>
+
+<style>
+:root {
+  --bg: #030308;
+  --text: #f1eefc;
+  --muted: #a79fc4;
+  --accent: #a58aff;
+  --cyan: #6ee7ff;
+  --glass: rgba(20,18,35,.65);
+  --edge: rgba(255,255,255,.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 16px 45px;
+  gap: 20px;
+  isolation: isolate;
+}
+
+button {
+  font: inherit;
+}
+
+/* GALAXY BACKGROUND */
+
+.galaxy {
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      #15112c 0%,
+      #090817 42%,
+      #030308 85%
+    );
+}
+
+.nebula {
+  position: fixed;
+  width: 55vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .28;
+  z-index: -4;
+  pointer-events: none;
+  animation: drift 24s ease-in-out infinite alternate;
+}
+
+.n1 {
+  top: -20%;
+  left: -15%;
+  background: #7439dc;
+}
+
+.n2 {
+  bottom: -25%;
+  right: -15%;
+  background: #176cbd;
+  animation-delay: -8s;
+}
+
+.n3 {
+  top: 30%;
+  right: 15%;
+  width: 35vw;
+  background: #bd3d9e;
+  opacity: .17;
+  animation-delay: -14s;
+}
+
+@keyframes drift {
+  to {
+    transform: translate(7vw,8vh) scale(1.2);
+  }
+}
+
+/* STARS */
+
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: twinkle var(--duration) ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes twinkle {
+  0%,100% {
+    opacity: .15;
+    transform: scale(.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+}
+
+/* HEADER */
+
+header {
+  text-align: center;
+  width: 100%;
+}
+
+.eyebrow {
+  color: var(--cyan);
+  font-size: .7rem;
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem,5vw,3.1rem);
+  letter-spacing: -.04em;
+}
+
+h1 span {
+  background: linear-gradient(90deg,#a58aff,#6ee7ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: .9rem;
+  margin-top: 9px;
+}
+
+/* SOLAR SYSTEM */
+
+.orbit-wrap {
+  position: relative;
+  width: min(620px,94vw);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  margin: 5px 0;
+}
+
+/* SUN */
+
+.sun {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  z-index: 5;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #fffbd8,
+    #ffdb77 35%,
+    #ff9d30 70%,
+    #e84b00
+  );
+
+  box-shadow:
+    0 0 22px 8px rgba(255,184,70,.75),
+    0 0 65px 25px rgba(255,125,30,.4),
+    0 0 120px 45px rgba(255,90,20,.2);
+
+  animation: sunPulse 3s ease-in-out infinite;
+}
+
+@keyframes sunPulse {
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+.sun::after {
+  content: "";
+  position: absolute;
+  inset: -75%;
+  border: 1px solid rgba(255,196,100,.22);
+  border-radius: 50%;
+  animation: sunSpin 15s linear infinite;
+}
+
+@keyframes sunSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ORBITS */
+
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+
+.orbit-spin {
+  position: absolute;
+  inset: 0;
+  animation: orbitSpin var(--speed) linear infinite;
+  animation-direction: var(--direction);
+  animation-delay: var(--delay);
+}
+
+@keyframes orbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* PLANET BUTTON */
+
+.planet-btn {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+  z-index: 4;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.planet {
+  display: block;
+  width: var(--planet-size);
+  height: var(--planet-size);
+  border-radius: 50%;
+  position: relative;
+  box-shadow:
+    inset -8px -5px 12px rgba(0,0,0,.55),
+    inset 3px 3px 7px rgba(255,255,255,.24),
+    0 0 12px var(--glow);
+  transition: transform .25s,filter .25s;
+}
+
+.planet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    120deg,
+    transparent 25%,
+    rgba(255,255,255,.17) 48%,
+    transparent 65%
+  );
+}
+
+.planet-btn:hover .planet {
+  transform: scale(1.35);
+  filter: brightness(1.2);
+}
+
+.planet-btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.planet-btn.selected .planet {
+  box-shadow:
+    inset -8px -5px 12px rgba(0,0,0,.55),
+    0 0 0 3px var(--accent),
+    0 0 20px 6px var(--glow);
+
+  animation: selectedGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes selectedGlow {
+  50% {
+    filter: brightness(1.35);
+  }
+}
+
+/* PLANET LABEL */
+
+.planet-name {
+  position: absolute;
+  bottom: 140%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 5px 9px;
+  background: rgba(10,9,20,.92);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  color: white;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+
+.planet-btn:hover .planet-name,
+.planet-btn:focus-visible .planet-name {
+  opacity: 1;
+}
+
+/* SATURN RINGS */
+
+.saturn-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 175%;
+  height: 70%;
+  border: 3px solid rgba(232,213,168,.75);
+  border-left-color: rgba(232,213,168,.2);
+  border-right-color: rgba(232,213,168,.3);
+  border-radius: 50%;
+  transform: translate(-50%,-50%) rotate(-20deg);
+  pointer-events: none;
+}
+
+/* INFORMATION CARD */
+
+.info-card {
+  width: min(440px,94vw);
+  padding: 25px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  background: var(--glass);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 25px 65px rgba(0,0,0,.5);
+  text-align: center;
+  animation: cardIn .5s ease both;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.info-planet {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 15px;
+  border-radius: 50%;
+  box-shadow:
+    inset -15px -12px 25px rgba(0,0,0,.5),
+    0 0 30px var(--glow);
+  transition: background .3s;
+}
+
+.info-card h2 {
+  font-size: 1.65rem;
+  margin: 0 0 10px;
+}
+
+.planet-type {
+  display: inline-block;
+  color: var(--cyan);
+  font-size: .7rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding: 5px 12px;
+  border: 1px solid rgba(110,231,255,.25);
+  border-radius: 20px;
+  background: rgba(110,231,255,.06);
+}
+
+.info-card p {
+  font-size: .88rem;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0;
+  text-align: left;
+}
+
+/* PLANET FACTS */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px 8px;
+  border-top: 1px solid var(--edge);
+  margin-top: 20px;
+  padding-top: 18px;
+}
+
+.fact {
+  color: var(--muted);
+  font-size: .68rem;
+  line-height: 1.4;
+}
+
+.fact strong {
+  display: block;
+  color: var(--text);
+  font-size: .9rem;
+  margin-top: 6px;
+}
+
+/* NAVIGATION */
+
+.planet-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: min(550px,95vw);
+}
+
+.planet-nav button {
+  border: 1px solid var(--edge);
+  background: rgba(255,255,255,.04);
+  color: var(--muted);
+  border-radius: 30px;
+  padding: 8px 13px;
+  font-size: .75rem;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.planet-nav button:hover,
+.planet-nav button.active {
+  color: white;
+  border-color: var(--accent);
+  background: rgba(165,138,255,.16);
+}
+
+.planet-nav button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* FOOTER */
+
+.footer {
+  font-size: .7rem;
+  color: #746d91;
+  letter-spacing: .12em;
+  text-align: center;
+}
+
+/* SMALL SCREEN IMPROVEMENTS */
+
+@media(max-width:600px) {
+
+  body {
+    padding: 24px 10px 35px;
+    gap: 13px;
+  }
+
+  header {
+    padding: 0 5px;
+  }
+
+  .eyebrow {
+    font-size: .62rem;
+  }
+
+  .subtitle {
+    font-size: .8rem;
+  }
+
+  .orbit-wrap {
+    width: min(94vw,480px);
+    margin: 0;
+  }
+
+  .info-card {
+    width: min(440px,94vw);
+    padding: 19px;
+  }
+
+  .info-planet {
+    width: 80px;
+    height: 80px;
+  }
+
+  .info-card h2 {
+    font-size: 1.4rem;
+  }
+
+  .info-card p {
+    font-size: .82rem;
+    line-height: 1.65;
+  }
+
+  .planet-nav {
+    width: 100%;
+    gap: 7px;
+    padding: 0 3px;
+  }
+
+  .planet-nav button {
+    padding: 8px 11px;
+    font-size: .7rem;
+  }
+
+  .footer {
+    font-size: .58rem;
+    letter-spacing: .07em;
+  }
+}
+
+/* EXTRA SMALL PHONES */
+
+@media(max-width:360px) {
+
+  body {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .orbit-wrap {
+    width: 94vw;
+  }
+
+  .info-card {
+    padding: 16px 13px;
+  }
+
+  .facts {
+    gap: 12px 4px;
+  }
+
+  .fact {
+    font-size: .62rem;
+  }
+
+  .fact strong {
+    font-size: .8rem;
+  }
+
+  .planet-nav {
+    gap: 5px;
+  }
+
+  .planet-nav button {
+    padding: 7px 9px;
+    font-size: .66rem;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="galaxy"></div>
+<div class="nebula n1"></div>
+<div class="nebula n2"></div>
+<div class="nebula n3"></div>
+<div class="stars" id="stars"></div>
+
+<header>
+  <div class="eyebrow">Explore the cosmos</div>
+  <h1>Planet <span>Explorer</span></h1>
+  <p class="subtitle">Choose a world and discover its secrets.</p>
+</header>
+
+<main class="orbit-wrap" id="orbit">
+  <div class="sun" aria-label="The Sun"></div>
+</main>
+
+<section class="info-card" aria-live="polite" aria-atomic="true">
+
+  <div class="info-planet" id="visual"></div>
+
+  <h2 id="name">Earth</h2>
+
+  <div class="planet-type" id="type"></div>
+
+  <p id="description"></p>
+
+  <div class="facts">
+
+    <div class="fact">
+      Distance from Sun
+      <strong id="distance"></strong>
+    </div>
+
+    <div class="fact">
+      Day length
+      <strong id="day"></strong>
+    </div>
+
+    <div class="fact">
+      Moons
+      <strong id="moons"></strong>
+    </div>
+
+    <div class="fact">
+      Year length
+      <strong id="year"></strong>
+    </div>
+
+    <div class="fact">
+      Avg. temperature
+      <strong id="temperature"></strong>
+    </div>
+
+    <div class="fact">
+      Planet type
+      <strong id="category"></strong>
+    </div>
+
+  </div>
+</section>
+
+<nav class="planet-nav" id="planetNav" aria-label="Choose a planet"></nav>
+
+<div class="footer">
+  ✦ SOLAR SYSTEM · EIGHT WORLDS · INFINITE WONDER ✦
+</div>
+
+<script>
+
+/* PLANET DATA */
+
+const planets = [
+
+{
+ name:"Mercury",
+ radius:65,
+ size:14,
+ speed:18,
+ type:"Terrestrial planet",
+ category:"Rocky",
+ color:"radial-gradient(circle at 35% 30%,#e3ded4,#999084 55%,#514a42)",
+ glow:"rgba(200,190,175,.5)",
+ distance:"57.9M km",
+ day:"59 days",
+ moons:"0",
+ year:"88 days",
+ temperature:"167°C",
+ description:"Mercury is the smallest planet and the closest world to the Sun. Its heavily cratered surface resembles Earth's Moon. With almost no substantial atmosphere to retain heat, temperatures swing dramatically between extremely hot days and freezing nights. Despite being so close to the Sun, it is not the hottest planet. Scientists have also discovered water ice in permanently shadowed craters near its poles. NASA's MESSENGER mission revealed many of its fascinating surface features."
+},
+
+{
+ name:"Venus",
+ radius:95,
+ size:20,
+ speed:27,
+ type:"Terrestrial planet",
+ category:"Rocky",
+ color:"radial-gradient(circle at 30% 25%,#fff0c9,#e1b477 48%,#a15c31)",
+ glow:"rgba(230,190,120,.5)",
+ distance:"108.2M km",
+ day:"243 days",
+ moons:"0",
+ year:"225 days",
+ temperature:"465°C",
+ description:"Venus is Earth's closest planetary neighbour in size, but its environment is incredibly hostile. A thick atmosphere made mostly of carbon dioxide traps heat through an intense greenhouse effect, making Venus the hottest planet in our solar system. Its surface is covered with volcanic plains, mountains and enormous lava formations. Thick clouds of sulfuric acid hide the surface from ordinary observation. An especially strange feature is its slow backward rotation."
+},
+
+{
+ name:"Earth",
+ radius:125,
+ size:21,
+ speed:36,
+ type:"Terrestrial planet",
+ category:"Rocky",
+ color:"radial-gradient(circle at 30% 25%,#b8efff,#3397df 45%,#12376f 85%)",
+ glow:"rgba(80,160,255,.7)",
+ distance:"149.6M km",
+ day:"24 hours",
+ moons:"1",
+ year:"365 days",
+ temperature:"15°C",
+ description:"Earth is our home and the only world currently known to support life. Its surface is covered by vast oceans, continents, mountains and diverse ecosystems. A protective atmosphere provides breathable air and helps regulate temperatures. Liquid water, a magnetic field and a suitable distance from the Sun make Earth especially remarkable. Its single natural satellite, the Moon, influences ocean tides and helps stabilize Earth's axial tilt."
+},
+
+{
+ name:"Mars",
+ radius:155,
+ size:16,
+ speed:45,
+ type:"Terrestrial planet",
+ category:"Rocky",
+ color:"radial-gradient(circle at 30% 25%,#ffc09a,#d46543 50%,#692719)",
+ glow:"rgba(220,110,60,.6)",
+ distance:"227.9M km",
+ day:"24.6 hours",
+ moons:"2",
+ year:"687 days",
+ temperature:"−65°C",
+ description:"Mars is known as the Red Planet because iron-rich minerals in its soil have rusted over time. It has enormous volcanoes, including Olympus Mons, and a canyon system called Valles Marineris. Evidence from ancient river valleys and minerals suggests that liquid water once flowed across its surface. Today, Mars has a thin carbon dioxide atmosphere and cold desert conditions. Robotic rovers are exploring its geology and searching for clues about whether ancient microbial life could once have existed."
+},
+
+{
+ name:"Jupiter",
+ radius:190,
+ size:34,
+ speed:57,
+ type:"Gas giant",
+ category:"Gas giant",
+ color:"repeating-linear-gradient(175deg,#e8d4b3 0 9%,#a8784d 10% 17%,#e7c99e 18% 27%,#9a6642 28% 35%,#e3c8a2 36% 48%)",
+ glow:"rgba(220,180,120,.5)",
+ distance:"778.5M km",
+ day:"9.9 hours",
+ moons:"95+",
+ year:"11.9 years",
+ temperature:"−110°C",
+ description:"Jupiter is the largest planet in our solar system and is so massive that it contains more than twice the mass of all the other planets combined. It is a gas giant made mainly of hydrogen and helium, with no solid surface like Earth. Its atmosphere features enormous swirling storms, including the famous Great Red Spot, a storm that has persisted for centuries. Jupiter also has faint rings and fascinating moons, including Europa, which may contain a hidden ocean beneath its icy crust."
+},
+
+{
+ name:"Saturn",
+ radius:222,
+ size:30,
+ speed:69,
+ type:"Gas giant",
+ category:"Gas giant",
+ color:"radial-gradient(circle at 30% 25%,#fff0c5,#d4b67a 55%,#92713d)",
+ glow:"rgba(230,210,170,.6)",
+ distance:"1.43B km",
+ day:"10.7 hours",
+ moons:"274+",
+ year:"29.4 years",
+ temperature:"−140°C",
+ description:"Saturn is famous for its spectacular ring system, one of the most beautiful sights in the solar system. Its rings consist of countless pieces of ice, dust and rocky material orbiting the planet. Saturn itself is a giant world composed mainly of hydrogen and helium. It has many fascinating moons, including Titan, which has rivers and lakes of liquid methane, and Enceladus, which sprays water-rich material into space from an underground ocean. Saturn is so low in average density that it would theoretically float in a sufficiently large ocean."
+},
+
+{
+ name:"Uranus",
+ radius:253,
+ size:24,
+ speed:81,
+ type:"Ice giant",
+ category:"Ice giant",
+ color:"radial-gradient(circle at 30% 25%,#e0ffff,#8cd8d4 55%,#477c8a)",
+ glow:"rgba(140,220,210,.6)",
+ distance:"2.87B km",
+ day:"17.2 hours",
+ moons:"28",
+ year:"84 years",
+ temperature:"−195°C",
+ description:"Uranus is an unusual ice giant with a pale blue-green appearance caused by methane in its atmosphere. Its most remarkable feature is its extreme axial tilt: it rotates almost on its side, creating extraordinarily long and unusual seasons. Its atmosphere contains hydrogen, helium and methane above a hot, dense interior. Uranus also has a faint ring system and numerous moons, many of which are named after characters from literature. Voyager 2 remains the only spacecraft to have visited the planet."
+},
+
+{
+ name:"Neptune",
+ radius:284,
+ size:23,
+ speed:93,
+ type:"Ice giant",
+ category:"Ice giant",
+ color:"radial-gradient(circle at 30% 25%,#a7c5ff,#465fda 55%,#111b62)",
+ glow:"rgba(100,130,255,.7)",
+ distance:"4.5B km",
+ day:"16.1 hours",
+ moons:"16",
+ year:"165 years",
+ temperature:"−200°C",
+ description:"Neptune is the most distant planet from the Sun and an extremely cold, deep-blue ice giant. Its atmosphere contains hydrogen, helium and methane, while its interior is thought to contain hot, dense materials rich in water, ammonia and methane. Neptune experiences some of the fastest winds measured in the solar system, with powerful storms that can appear and disappear over time. Its largest moon, Triton, travels in a retrograde orbit and may be an object captured from the distant Kuiper Belt."
+}
+
+];
+
+
+/* ELEMENTS */
+
+const orbit = document.getElementById("orbit");
+const nav = document.getElementById("planetNav");
+
+const refs = [];
+
+const elements = {
+ name:document.getElementById("name"),
+ type:document.getElementById("type"),
+ description:document.getElementById("description"),
+ distance:document.getElementById("distance"),
+ day:document.getElementById("day"),
+ moons:document.getElementById("moons"),
+ year:document.getElementById("year"),
+ temperature:document.getElementById("temperature"),
+ category:document.getElementById("category"),
+ visual:document.getElementById("visual")
+};
+
+let selected = 2;
+
+
+/* CREATE PLANETS AND ORBITS */
+
+planets.forEach((p,i) => {
+
+ const ring = document.createElement("div");
+
+ ring.className = "orbit";
+ ring.setAttribute("aria-hidden","true");
+
+ const spin = document.createElement("div");
+
+ spin.className = "orbit-spin";
+
+ spin.style.setProperty("--speed",p.speed+"s");
+
+ spin.style.setProperty(
+   "--direction",
+   i % 2 === 0 ? "normal" : "reverse"
+ );
+
+ spin.style.setProperty(
+   "--delay",
+   -(i*p.speed/8)+"s"
+ );
+
+ const btn = document.createElement("button");
+
+ btn.className = "planet-btn";
+ btn.type = "button";
+
+ btn.setAttribute("aria-label","Select "+p.name);
+ btn.setAttribute("aria-pressed","false");
+
+ const sphere = document.createElement("span");
+
+ sphere.className = "planet";
+ sphere.style.background = p.color;
+ sphere.style.setProperty("--glow",p.glow);
+
+ const label = document.createElement("span");
+
+ label.className = "planet-name";
+ label.textContent = p.name;
+
+ btn.append(sphere,label);
+
+ if(p.rings) {
+
+   const saturnRing = document.createElement("span");
+
+   saturnRing.className = "saturn-ring";
+
+   sphere.appendChild(saturnRing);
+ }
+
+ btn.addEventListener("click",() => {
+   selectPlanet(i);
+ });
+
+ spin.appendChild(btn);
+ ring.appendChild(spin);
+ orbit.appendChild(ring);
+
+ /* Navigation button */
+
+ const navBtn = document.createElement("button");
+
+ navBtn.type = "button";
+ navBtn.textContent = p.name;
+
+ navBtn.addEventListener("click",() => {
+   selectPlanet(i);
+ });
+
+ nav.appendChild(navBtn);
+
+ refs.push({
+   btn,
+   sphere,
+   navBtn,
+   ring,
+   p
+ });
+
+});
+
+
+/* RESPONSIVE ORBIT LAYOUT */
+
+function layoutOrbits() {
+
+ const width = orbit.clientWidth;
+
+ const scale = Math.min(1,width/620);
+
+ refs.forEach(({btn,sphere,ring,p}) => {
+
+   const radius = p.radius*scale;
+
+   const size = Math.max(9,p.size*scale);
+
+   // Keep a larger touch target on small screens.
+   const hitSize = Math.max(30,size);
+
+   ring.style.width = `${radius*2}px`;
+   ring.style.height = `${radius*2}px`;
+
+   btn.style.width = `${hitSize}px`;
+   btn.style.height = `${hitSize}px`;
+
+   btn.style.marginLeft = `${-hitSize/2}px`;
+
+   sphere.style.setProperty(
+     "--planet-size",
+     `${size}px`
+   );
+
+ });
+
+}
+
+window.addEventListener("resize",layoutOrbits);
+
+layoutOrbits();
+
+
+/* SELECT PLANET */
+
+function selectPlanet(index) {
+
+ selected = index;
+
+ const p = planets[index];
+
+ refs.forEach((r,i) => {
+
+   const active = i === index;
+
+   r.btn.classList.toggle("selected",active);
+
+   r.btn.setAttribute(
+     "aria-pressed",
+     String(active)
+   );
+
+   r.navBtn.classList.toggle("active",active);
+
+ });
+
+ /* Update information */
+
+ elements.name.textContent = p.name;
+ elements.type.textContent = p.type;
+ elements.description.textContent = p.description;
+
+ elements.distance.textContent = p.distance;
+ elements.day.textContent = p.day;
+ elements.moons.textContent = p.moons;
+ elements.year.textContent = p.year;
+ elements.temperature.textContent = p.temperature;
+ elements.category.textContent = p.category;
+
+ /* Update planet appearance */
+
+ elements.visual.style.background = p.color;
+
+ elements.visual.style.setProperty(
+   "--glow",
+   p.glow
+ );
+
+ /* Restart information card animation */
+
+ const card = document.querySelector(".info-card");
+
+ card.style.animation = "none";
+
+ void card.offsetWidth;
+
+ card.style.animation = "cardIn .5s ease both";
+
+}
+
+
+/* KEYBOARD NAVIGATION */
+
+document.addEventListener("keydown",e => {
+
+ if(
+   e.target.closest("button") &&
+   !e.altKey &&
+   !e.ctrlKey &&
+   !e.metaKey
+ ) {
+
+   if(e.key === "ArrowRight" || e.key === "ArrowDown") {
+
+     e.preventDefault();
+
+     selectPlanet((selected+1)%planets.length);
+
+     refs[selected].btn.focus();
+   }
+
+   if(e.key === "ArrowLeft" || e.key === "ArrowUp") {
+
+     e.preventDefault();
+
+     selectPlanet(
+       (selected+planets.length-1)%planets.length
+     );
+
+     refs[selected].btn.focus();
+   }
+
+ }
+
+});
+
+
+/* CREATE STAR FIELD */
+
+const starField = document.getElementById("stars");
+
+const fragment = document.createDocumentFragment();
+
+for(let i=0;i<110;i++) {
+
+ const star = document.createElement("div");
+
+ star.className = "star";
+
+ star.style.left = Math.random()*100+"%";
+ star.style.top = Math.random()*100+"%";
+
+ star.style.width = (Math.random()*2+1)+"px";
+
+ star.style.height = star.style.width;
+
+ star.style.setProperty(
+   "--duration",
+   (2+Math.random()*4)+"s"
+ );
+
+ star.style.setProperty(
+   "--delay",
+   (-Math.random()*5)+"s"
+ );
+
+ fragment.appendChild(star);
+
+}
+
+starField.appendChild(fragment);
+
+
+/* INITIAL PLANET */
+
+selectPlanet(2);
+
+</script>
+
+</body>
+</html>

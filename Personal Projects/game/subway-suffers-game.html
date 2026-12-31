@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Subway Runner Game</title>
+  <style>
+    body {
+      margin: 0;
+      background: #222;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    #gameContainer {
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      background: linear-gradient(#87ceeb, #555);
+    }
+
+    #restartBtn {
+      display: none;
+      position: absolute;
+      top: 55%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 14px 28px;
+      font-size: 20px;
+      background: #00cc66;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #restartBtn:hover {
+      background: #009944;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="gameContainer">
+  <canvas id="game" width="400" height="600"></canvas>
+  <button id="restartBtn" onclick="restartGame()">
+    RESTART
+  </button>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const restartBtn = document.getElementById("restartBtn");
+
+let player;
+let lanes = [70, 170, 270];
+
+let obstacles = [];
+let score = 0;
+let speed = 5;
+let gameOver = false;
+let animationId;
+
+// Initialize game
+function initializeGame() {
+  player = {
+    lane: 1,
+    x: 170,
+    y: 500,
+    width: 60,
+    height: 70,
+    jumping: false,
+    jumpPower: 0
+  };
+
+  obstacles = [];
+  score = 0;
+  speed = 5;
+  gameOver = false;
+
+  restartBtn.style.display = "none";
+}
+
+// Controls
+document.addEventListener("keydown", (e) => {
+
+  if (gameOver) {
+    if (e.key.toLowerCase() === "r" || e.key === "Enter") {
+      restartGame();
+    }
+    return;
+  }
+
+  if (e.key === "ArrowLeft" && player.lane > 0) {
+    player.lane--;
+  }
+
+  if (e.key === "ArrowRight" && player.lane < 2) {
+    player.lane++;
+  }
+
+  if (e.key === "ArrowUp" && !player.jumping) {
+    player.jumping = true;
+    player.jumpPower = -15;
+  }
+});
+
+// Create obstacles
+function createObstacle() {
+  if (gameOver) return;
+
+  let types = ["barrier", "trash", "cone", "train"];
+
+  let type = types[Math.floor(Math.random() * types.length)];
+
+  obstacles.push({
+    lane: Math.floor(Math.random() * 3),
+    y: -80,
+    size: 60,
+    type: type
+  });
+}
+
+// Obstacle spawning
+setInterval(createObstacle, 1200);
+
+// Draw player
+function drawPlayer() {
+  let x = player.x + 30;
+  let y = player.y;
+
+  // Head
+  ctx.fillStyle = "#f2c29b";
+  ctx.beginPath();
+  ctx.arc(x, y + 12, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Hair
+  ctx.fillStyle = "black";
+  ctx.beginPath();
+  ctx.arc(x, y + 8, 12, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+  // Body
+  ctx.fillStyle = "blue";
+  ctx.fillRect(x - 15, y + 25, 30, 25);
+
+  // Arms
+  ctx.strokeStyle = "#f2c29b";
+  ctx.lineWidth = 6;
+
+  ctx.beginPath();
+  ctx.moveTo(x - 15, y + 30);
+  ctx.lineTo(x - 28, y + 45);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x + 15, y + 30);
+  ctx.lineTo(x + 28, y + 45);
+  ctx.stroke();
+
+  // Legs
+  ctx.strokeStyle = "black";
+  ctx.lineWidth = 7;
+
+  ctx.beginPath();
+  ctx.moveTo(x - 8, y + 50);
+  ctx.lineTo(x - 12, y + 70);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x + 8, y + 50);
+  ctx.lineTo(x + 12, y + 70);
+  ctx.stroke();
+}
+
+// Get player collision box
+function getPlayerHitbox() {
+  return {
+    x: player.x + 12,
+    y: player.y + 5,
+    width: 36,
+    height: 60
+  };
+}
+
+// Get obstacle collision box
+function getObstacleHitbox(o) {
+  let x = lanes[o.lane] - 30;
+
+  switch (o.type) {
+    case "barrier":
+      return {
+        x: x + 5,
+        y: o.y + 5,
+        width: 50,
+        height: 50
+      };
+
+    case "trash":
+      return {
+        x: x + 10,
+        y: o.y,
+        width: 40,
+        height: 60
+      };
+
+    case "cone":
+      return {
+        x: x + 12,
+        y: o.y + 10,
+        width: 36,
+        height: 50
+      };
+
+    case "train":
+      return {
+        x: x,
+        y: o.y,
+        width: 60,
+        height: 80
+      };
+  }
+}
+
+// Accurate rectangle collision detection
+function checkCollision(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+// End game
+function endGame() {
+  gameOver = true;
+  restartBtn.style.display = "block";
+}
+
+// Update game
+function update() {
+  if (gameOver) return;
+
+  player.x = lanes[player.lane] - 30;
+
+  // Jump physics
+  if (player.jumping) {
+    player.y += player.jumpPower;
+    player.jumpPower += 0.8;
+
+    if (player.y >= 500) {
+      player.y = 500;
+      player.jumping = false;
+      player.jumpPower = 0;
+    }
+  }
+
+  // Move and check obstacles
+  obstacles.forEach((o) => {
+    o.y += speed;
+
+    let playerBox = getPlayerHitbox();
+    let obstacleBox = getObstacleHitbox(o);
+
+    if (checkCollision(playerBox, obstacleBox)) {
+      endGame();
+    }
+  });
+
+  // Remove obstacles outside screen
+  obstacles = obstacles.filter(o => o.y < 650);
+
+  // Increase score
+  score++;
+
+  // Increase difficulty
+  if (score % 500 === 0) {
+    speed++;
+  }
+}
+
+// Draw game
+function draw() {
+  ctx.clearRect(0, 0, 400, 600);
+
+  // Background
+  ctx.fillStyle = "#333";
+  ctx.fillRect(50, 0, 300, 600);
+
+  // Lane markings
+  ctx.strokeStyle = "white";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([20, 20]);
+
+  for (let x of [150, 250]) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 600);
+    ctx.stroke();
+  }
+
+  ctx.setLineDash([]);
+
+  // Player
+  drawPlayer();
+
+  // Obstacles
+  obstacles.forEach((o) => {
+    let x = lanes[o.lane] - 30;
+
+    if (o.type === "barrier") {
+      ctx.fillStyle = "orange";
+      ctx.fillRect(x, o.y, 60, 60);
+
+      ctx.fillStyle = "black";
+      ctx.fillRect(x + 10, o.y + 25, 40, 8);
+    }
+
+    if (o.type === "trash") {
+      ctx.fillStyle = "#555";
+      ctx.fillRect(x + 10, o.y, 40, 60);
+
+      ctx.fillStyle = "black";
+      ctx.fillRect(x + 5, o.y, 50, 8);
+    }
+
+    if (o.type === "cone") {
+      ctx.fillStyle = "orange";
+
+      ctx.beginPath();
+      ctx.moveTo(x + 30, o.y);
+      ctx.lineTo(x, o.y + 60);
+      ctx.lineTo(x + 60, o.y + 60);
+      ctx.fill();
+
+      ctx.fillStyle = "white";
+      ctx.fillRect(x + 12, o.y + 35, 36, 8);
+    }
+
+    if (o.type === "train") {
+      ctx.fillStyle = "red";
+      ctx.fillRect(x, o.y, 60, 80);
+
+      ctx.fillStyle = "black";
+
+      ctx.beginPath();
+      ctx.arc(x + 15, o.y + 65, 8, 0, Math.PI * 2);
+      ctx.arc(x + 45, o.y + 65, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // Score
+  ctx.fillStyle = "white";
+  ctx.font = "25px Arial";
+  ctx.fillText("Score: " + score, 20, 40);
+
+  // Game over screen
+  if (gameOver) {
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillRect(0, 0, 400, 600);
+
+    ctx.fillStyle = "red";
+    ctx.font = "bold 40px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("GAME OVER", 200, 280);
+
+    ctx.fillStyle = "white";
+    ctx.font = "22px Arial";
+    ctx.fillText("Final Score: " + score, 200, 325);
+
+    ctx.font = "16px Arial";
+    ctx.fillText("Press R or Enter to restart", 200, 370);
+
+    ctx.textAlign = "left";
+  }
+}
+
+// Game loop
+function gameLoop() {
+  update();
+  draw();
+
+  animationId = requestAnimationFrame(gameLoop);
+}
+
+// Restart game
+function restartGame() {
+  cancelAnimationFrame(animationId);
+
+  initializeGame();
+
+  gameLoop();
+}
+
+// Start game
+initializeGame();
+gameLoop();
+
+</script>
+
+</body>
+</html>
